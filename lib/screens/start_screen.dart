@@ -12,6 +12,7 @@ class StartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // This screen reads the state to decide between "loading" and "error".
     final state = AppScope.of(context);
     return Scaffold(
       body: SafeArea(
@@ -22,6 +23,8 @@ class StartScreen extends StatelessWidget {
               spacing: 14,
               children: [
                 const Logo(),
+                // Loading: reopening the saved session. Error: the server did not answer,
+                // so offer Try again (the student stays signed in) or Sign out.
                 if (state.status == SessionStatus.starting)
                   const CircularProgressIndicator(semanticsLabel: 'Loading')
                 else ...[

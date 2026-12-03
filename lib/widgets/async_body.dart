@@ -17,8 +17,11 @@ class AsyncBody<T> extends StatefulWidget {
 }
 
 class AsyncBodyState<T> extends State<AsyncBody<T>> {
+  // Last loaded data (null until the first load finishes).
   T? _data;
+  // Message to show if loading failed.
   String? _error;
+  // Counts requests so an old, slow response cannot overwrite a newer one.
   int _request = 0;
 
   @override
@@ -27,7 +30,10 @@ class AsyncBodyState<T> extends State<AsyncBody<T>> {
     reload();
   }
 
+  /// (Re)loads the data. Called when the widget is created, by pull-to-refresh
+  /// and by the Try again button.
   Future<void> reload() async {
+    // Remember which request this is.
     final request = ++_request;
     try {
       final data = await widget.load();
@@ -66,6 +72,8 @@ class AsyncBodyState<T> extends State<AsyncBody<T>> {
   }
 }
 
+// Grey boxes shown while loading. They hold the space the real content will
+// use, so the page does not jump when the data arrives.
 class _Placeholder extends StatelessWidget {
   const _Placeholder();
 

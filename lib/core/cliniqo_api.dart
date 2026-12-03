@@ -7,6 +7,8 @@ class CliniqoApi {
 
   final ApiClient client;
 
+  // Each method below is one server endpoint. Screens never build URLs or JSON
+  // themselves, so a change to the server touches only this file.
   Future<User> login(String login, String password) async => _user(
     await client.post('/auth/login', {'login': login, 'password': password}),
   );

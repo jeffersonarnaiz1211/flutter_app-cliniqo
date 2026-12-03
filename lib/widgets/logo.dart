@@ -2,20 +2,35 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// The Cliniqo mark and name.
+/// The Cliniqo logo and name.
+///
+/// WEEK 14 - Assets: the picture comes from assets/images/logo.png, which is
+/// registered in pubspec.yaml and shown with Image.asset.
 class Logo extends StatelessWidget {
   const Logo({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
+        // ExcludeSemantics: the name next to it already tells a screen reader
+        // what this is, so the picture should not be read out twice.
         ExcludeSemantics(
-          child: CustomPaint(size: Size.square(38), painter: _MarkPainter()),
+          // ClipRRect rounds the square image's corners.
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: Image.asset(
+              'assets/images/logo.png',
+              width: 44,
+              height: 44,
+              // The image is 192 px so it stays sharp on high-density screens.
+              filterQuality: FilterQuality.medium,
+            ),
+          ),
         ),
-        SizedBox(width: 10),
-        Text(
+        const SizedBox(width: 10),
+        const Text(
           'Cliniqo',
           style: TextStyle(
             fontSize: 34,
@@ -26,35 +41,4 @@ class Logo extends StatelessWidget {
       ],
     );
   }
-}
-
-class _MarkPainter extends CustomPainter {
-  const _MarkPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // Same shape as the SVG in the web app, drawn on a 40 x 40 grid.
-    canvas.scale(size.width / 40);
-    final paint = Paint()..color = AppColors.ink;
-    final ring = Path()
-      ..moveTo(20, 3)
-      ..arcToPoint(
-        const Offset(37, 20),
-        radius: const Radius.circular(17),
-        largeArc: true,
-        clockwise: false,
-      )
-      ..lineTo(28, 20)
-      ..arcToPoint(
-        const Offset(20, 12),
-        radius: const Radius.circular(8),
-        largeArc: true,
-      )
-      ..close();
-    canvas.drawPath(ring, paint);
-    canvas.drawCircle(const Offset(20, 20), 4.5, paint);
-  }
-
-  @override
-  bool shouldRepaint(_MarkPainter oldDelegate) => false;
 }

@@ -8,6 +8,8 @@ String errorMessage(Object error) => error is ApiException
     ? error.message
     : 'Something went wrong. Please try again.';
 
+/// A red message box for errors. liveRegion makes screen readers announce it
+/// when it appears.
 class ErrorBox extends StatelessWidget {
   const ErrorBox(this.message, {super.key});
 
@@ -33,6 +35,7 @@ class ErrorBox extends StatelessWidget {
   }
 }
 
+/// WEEK 17 - Empty state: a short message shown when a list has no items.
 class EmptyBox extends StatelessWidget {
   const EmptyBox(this.message, {super.key});
 
@@ -57,6 +60,8 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Colour by status. Both colours are chosen together so the text stays
+    // readable on its background.
     final (background, foreground) = switch (status) {
       'Booked' || 'Checked in' => (AppColors.waitBg, AppColors.waitFg),
       'Completed' => (AppColors.okBg, AppColors.okFg),
@@ -113,6 +118,8 @@ class BusyLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // While busy, show a spinner in place of the label. semanticsLabel keeps
+    // the button's name for screen readers.
     if (!busy) return Text(text);
     return SizedBox.square(
       dimension: 20,
@@ -122,6 +129,7 @@ class BusyLabel extends StatelessWidget {
 }
 
 /// Outline style for actions such as Cancel and Log out.
+// Red outline used for destructive actions (Cancel, Log out).
 final ButtonStyle dangerButtonStyle = OutlinedButton.styleFrom(
   foregroundColor: AppColors.badFg,
   side: const BorderSide(color: AppColors.badFg, width: 1.5),

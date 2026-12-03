@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 /// Colors taken from the web app's stylesheet (mobile/css/app.css).
+// WEEK 14 / 17 - Design consistency: every colour is named here once, taken
+// from the web app's stylesheet, so screens never invent their own.
 abstract final class AppColors {
   static const ink = Color(0xFF2F3A8F);
   static const text = Color(0xFF23274F);
@@ -22,6 +24,7 @@ abstract final class AppColors {
 }
 
 /// Text styles shared across screens.
+// Text styles reused by all screens, so headings look the same everywhere.
 abstract final class AppText {
   static const h1 = TextStyle(
     fontSize: 20,
@@ -42,6 +45,9 @@ abstract final class AppText {
   static const sub = TextStyle(fontSize: 13.5, color: AppColors.muted);
 }
 
+/// WEEK 14 / 17 - App-wide ThemeData. Setting the look of buttons, fields,
+/// the app bar and the bottom bar once here means no screen has to style
+/// them again, and a design change is one edit.
 ThemeData buildTheme() {
   final radius = BorderRadius.circular(12);
   final buttonShape = RoundedRectangleBorder(borderRadius: radius);
@@ -56,6 +62,8 @@ ThemeData buildTheme() {
         borderSide: BorderSide(color: color, width: width),
       );
 
+  // Start from a generated colour scheme, then pin the key colours to the
+  // Cliniqo palette.
   final scheme = ColorScheme.fromSeed(seedColor: AppColors.ink).copyWith(
     primary: AppColors.ink,
     onPrimary: Colors.white,
@@ -79,6 +87,7 @@ ThemeData buildTheme() {
       foregroundColor: AppColors.ink,
       elevation: 0,
     ),
+    // Buttons: 48 px tall (an easy tap target) with rounded corners.
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
@@ -101,6 +110,7 @@ ThemeData buildTheme() {
         textStyle: buttonText.copyWith(decoration: TextDecoration.underline),
       ),
     ),
+    // Text fields: rounded outline that turns blue when focused and red on error.
     inputDecorationTheme: InputDecorationThemeData(
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       enabledBorder: border(AppColors.field),
@@ -109,6 +119,7 @@ ThemeData buildTheme() {
       focusedErrorBorder: border(AppColors.badFg, 2),
       hintStyle: const TextStyle(color: AppColors.field),
     ),
+    // Bottom navigation: the selected tab is blue and bold.
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
@@ -133,10 +144,12 @@ ThemeData buildTheme() {
         ),
       ),
     ),
+    // Snackbars float above the bottom bar.
     snackBarTheme: const SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.text,
     ),
+    // Bottom sheets: rounded top corners.
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,

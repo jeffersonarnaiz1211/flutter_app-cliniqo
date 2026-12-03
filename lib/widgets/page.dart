@@ -28,7 +28,11 @@ class TabPage extends StatelessWidget {
     final subtitle = this.subtitle;
     final action = this.action;
     // A Column (not a lazy list) keeps loaded content alive while scrolling.
+    // A Column inside a scroll view (not a lazy list) keeps loaded content
+    // alive while scrolling. Fine here because lists are short (3 upcoming
+    // appointments at most).
     final scroll = SingleChildScrollView(
+      // Lets the pull-to-refresh gesture work even when the content is short.
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -56,7 +60,9 @@ class TabPage extends StatelessWidget {
         ],
       ),
     );
+    // Only tabs that pass onRefresh get pull-to-refresh.
     final refresh = onRefresh;
+    // SafeArea keeps content clear of the status bar and gesture bar.
     return SafeArea(
       child: refresh == null
           ? scroll

@@ -1,5 +1,6 @@
 import 'package:cliniqo/core/formats.dart';
 import 'package:cliniqo/core/models.dart';
+import 'package:cliniqo/core/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Appointment _appointment({
@@ -51,5 +52,22 @@ void main() {
       _appointment(status: 'Completed', cutoffPassed: true).isLocked,
       false,
     );
+  });
+
+  // WEEK 15 - validator functions are plain Dart, so they are tested directly.
+  test('validators match the server rules', () {
+    expect(studentNumber('2024-00123'), null);
+    expect(studentNumber('424005074'), null);
+    expect(studentNumber('2024-123') == null, false);
+    expect(studentNumber('  ') == null, false);
+    expect(newPassword('Passw0rdx'), null);
+    expect(newPassword('short1') == null, false);
+    expect(newPassword('onlyletters') == null, false);
+    expect(newPassword('12345678') == null, false);
+    expect(personName('First name')("Ana-Marie O'Neil"), null);
+    expect(personName('First name')('R2D2') == null, false);
+    expect(notEmpty('x')(' ') == null, false);
+    expect(sameAs(() => 'abc12345')('abc12345'), null);
+    expect(sameAs(() => 'abc12345')('abc12346'), 'Passwords do not match.');
   });
 }

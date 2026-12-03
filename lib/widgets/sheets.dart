@@ -10,11 +10,16 @@ import 'form_field.dart';
 import 'pickers.dart';
 
 /// Shows a bottom sheet that cannot be swiped away by accident while saving.
+// WEEK 15 - Navigation: a modal bottom sheet is a temporary screen that slides
+// up over the current one. It is used for short tasks (confirm, cancel,
+// reschedule) so the student keeps their place on the screen behind it.
 Future<T?> _showSheet<T>(BuildContext context, Widget child) {
   return showModalBottomSheet<T>(
     context: context,
+    // Lets the sheet grow with its content and move above the keyboard.
     isScrollControlled: true,
     useSafeArea: true,
+    // Swiping down could close the sheet in the middle of a request.
     enableDrag: false,
     builder: (context) => SingleChildScrollView(
       padding: EdgeInsets.fromLTRB(
@@ -56,8 +61,13 @@ Future<bool> showRescheduleSheet(BuildContext context, Appointment a) async =>
     await _showSheet<bool>(context, _RescheduleSheet(a)) ?? false;
 
 /// Shared "saving / error" handling for the sheets.
+// Shared by the three sheets: they all show a spinner while saving, show an
+// error if it fails, and close with a result if it works. Writing it once
+// means the three cannot drift apart.
 mixin _Submitting<W extends StatefulWidget> on State<W> {
+  // STATE: a request is running (disables buttons, shows a spinner).
   bool busy = false;
+  // STATE: message to show above the buttons, or null.
   String? error;
 
   /// Runs [action] and closes the sheet with its result.
@@ -67,11 +77,15 @@ mixin _Submitting<W extends StatefulWidget> on State<W> {
   }) async {
     if (busy) return;
     setState(() {
+      // STATE CHANGE: start of the request.
       busy = true;
       error = null;
     });
     try {
+      // Wait for the server.
       final result = await action();
+      // WEEK 15 - Success: pop() closes the sheet and hands the result back to
+      // whoever opened it (that is how the opener knows it worked).
       if (mounted) Navigator.of(context).pop(result);
     } catch (e) {
       if (!mounted) return;
@@ -79,12 +93,15 @@ mixin _Submitting<W extends StatefulWidget> on State<W> {
         busy = false;
         error = errorMessage(e);
       });
+      // Lets a sheet react to the failure, for example reload the free times.
       onError?.call(e);
     }
   }
 
+  /// The common layout: a title above the sheet's content.
   Widget sheetBody(String title, List<Widget> children) {
     return PopScope(
+      // Blocks the Android Back button while saving.
       canPop: !busy,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -98,12 +115,14 @@ mixin _Submitting<W extends StatefulWidget> on State<W> {
     );
   }
 
+  /// The secondary button that closes the sheet without doing anything.
   Widget closeButton(String label) => OutlinedButton(
     onPressed: busy ? null : () => Navigator.of(context).pop(),
     child: Text(label),
   );
 }
 
+/// Step before booking: shows what will be booked and asks to confirm.
 class _ConfirmSheet extends StatefulWidget {
   const _ConfirmSheet({
     required this.slot,
@@ -125,6 +144,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> with _Submitting {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    // The cancel rule comes from the server so the text is never out of date.
     final cutoff = state.meta?.cutoffHours ?? 24;
     final message = error;
     return sheetBody('Confirm booking', [
@@ -155,6 +175,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> with _Submitting {
                   date: widget.date,
                   time: widget.slot.time,
                 ),
+                // If someone else took the slot, reload the times behind the sheet.
                 onError: (e) => widget.onSlotTaken(),
               ),
         child: BusyLabel('Confirm', busy: busy),
@@ -164,6 +185,7 @@ class _ConfirmSheetState extends State<_ConfirmSheet> with _Submitting {
   }
 }
 
+/// Asks for an optional reason, then cancels the appointment.
 class _CancelSheet extends StatefulWidget {
   const _CancelSheet(this.appointment);
 
@@ -214,6 +236,7 @@ class _CancelSheetState extends State<_CancelSheet> with _Submitting {
   }
 }
 
+/// Pick a new date and time with the same doctor.
 class _RescheduleSheet extends StatefulWidget {
   const _RescheduleSheet(this.appointment);
 
@@ -235,6 +258,8 @@ class _RescheduleSheetState extends State<_RescheduleSheet> with _Submitting {
     final state = AppScope.of(context);
     final message = error;
     return sheetBody('Reschedule', [
+      // Loads today's date and the booking window first, because the date chips
+      // are built from them.
       AsyncBody<Meta>(
         load: () async {
           await state.loadCatalog();
@@ -263,6 +288,7 @@ class _RescheduleSheetState extends State<_RescheduleSheet> with _Submitting {
                 },
               ),
               AsyncBody<SlotList>(
+                // New key = reload the free times for the chosen day.
                 key: ValueKey('$date/$_version'),
                 load: () => state.api.rescheduleSlots(
                   widget.appointment.providerId,
@@ -301,6 +327,7 @@ class _RescheduleSheetState extends State<_RescheduleSheet> with _Submitting {
                   );
                   return true;
                 },
+                // If the new time was just taken, clear the choice and reload the times.
                 onError: (e) => setState(() {
                   _time = null;
                   _version++;

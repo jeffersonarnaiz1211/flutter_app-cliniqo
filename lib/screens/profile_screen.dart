@@ -5,6 +5,8 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/page.dart';
 
+// Question and answer pairs for the Support section. A list of records keeps
+// the text in one place and lets the screen build the tiles in a loop.
 const List<(String, String)> _faq = [
   (
     'How early can I cancel?',
@@ -26,6 +28,8 @@ const List<(String, String)> _faq = [
   ),
 ];
 
+/// The Profile tab: account details, preferences, FAQ and log out.
+/// Stateless (Week 13) because everything it shows comes from AppState.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -33,6 +37,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final user = state.me;
+    // One outline shared by the switch row and the FAQ tiles, for consistency.
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(14),
       side: const BorderSide(color: AppColors.line, width: 1.5),
@@ -56,15 +61,19 @@ class ProfileScreen extends StatelessWidget {
           color: Colors.white,
           shape: shape,
           clipBehavior: Clip.antiAlias,
+          // Accessibility preference. It is saved on the phone and applied to the
+          // whole app in main.dart.
           child: SwitchListTile(
             title: const Text('Larger text'),
             value: state.largeText,
+            // STATE CHANGE: store the choice; every screen rebuilds with bigger text.
             onChanged: state.setLargeText,
           ),
         ),
         const SizedBox(height: 16),
         const Text('Support', style: AppText.h2),
         const SizedBox(height: 8),
+        // WEEK 13/14 - One expandable tile per question, built in a loop.
         for (final (question, answer) in _faq)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
@@ -87,6 +96,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 8),
         OutlinedButton(
           style: dangerButtonStyle,
+          // Signs out; AppState then switches the app back to Sign In.
           onPressed: state.logout,
           child: const Text('Log out'),
         ),

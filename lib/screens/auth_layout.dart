@@ -18,7 +18,9 @@ class AuthLayout extends StatelessWidget {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(20),
             child: ConstrainedBox(
+              // Keeps the form a readable width on tablets.
               constraints: const BoxConstraints(maxWidth: 440),
+              // Lets the phone's password manager fill in the fields.
               child: AutofillGroup(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

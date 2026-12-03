@@ -71,7 +71,10 @@ class ApiClient {
   Future<Json> post(String path, [Json? body]) =>
       _send('POST', path, body ?? <String, dynamic>{});
 
+  /// Sends one request and turns every outcome into either a JSON map or an
+  /// ApiException with a message the student can read.
   Future<Json> _send(String method, String path, [Json? body]) async {
+    // Remember which session this request belongs to (see the 401 check below).
     final sentToken = _token;
     HttpClientRequest? request;
     final int status;
@@ -100,11 +103,13 @@ class ApiClient {
 
       (status, text, cookies) = await exchange().timeout(timeout);
     } on TimeoutException {
+      // ERROR HANDLING: the server did not answer in time.
       request?.abort();
       throw const ApiException(
         'The clinic server took too long to answer. Please try again.',
       );
     } on IOException {
+      // ERROR HANDLING: no connection at all (offline, wrong address, server off).
       throw const ApiException(_offline);
     } on FormatException {
       throw const ApiException(_generic);
@@ -118,11 +123,13 @@ class ApiClient {
       // Not JSON, for example an error page from a proxy.
     }
 
+    // Success is any 2xx status.
     final ok = status >= 200 && status < 300;
     if (ok) {
       for (final c in cookies.where((c) => c.name == cookieName)) {
         await _setToken(c.value.isEmpty ? null : c.value);
       }
+      // A success with no readable body is treated as an error.
       if (data == null) throw ApiException(_generic, status: status);
       return data;
     }

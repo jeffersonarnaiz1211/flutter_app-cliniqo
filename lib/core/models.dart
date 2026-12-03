@@ -9,6 +9,8 @@ Json _map(Object? v) =>
 List<T> _list<T>(Object? v, T Function(Json) parse) =>
     v is List ? v.map((e) => parse(_map(e))).toList() : <T>[];
 
+/// The signed-in person. Models turn the server's JSON into typed Dart
+/// objects, so the rest of the app never handles raw maps.
 class User {
   const User({
     required this.id,
@@ -58,6 +60,7 @@ class Meta {
   final int bookingDays;
 }
 
+/// A clinic department, such as General Medicine.
 class Department {
   const Department({required this.id, required this.name});
 
@@ -68,6 +71,7 @@ class Department {
   final String name;
 }
 
+/// One free time with one provider.
 class Slot {
   const Slot({
     required this.providerId,
@@ -100,6 +104,8 @@ class SlotList {
   final String why;
 }
 
+/// A booking. The server works out cutoffPassed and graceMinutesLeft, so the
+/// app only displays the rules and never re-implements them.
 class Appointment {
   const Appointment({
     required this.id,
@@ -150,6 +156,7 @@ class Appointment {
   bool get isLocked => isBooked && cutoffPassed && graceMinutesLeft <= 0;
 }
 
+/// Upcoming and past appointments, as returned in one request.
 class MyAppointments {
   const MyAppointments({required this.upcoming, required this.past});
 
@@ -162,6 +169,7 @@ class MyAppointments {
   final List<Appointment> past;
 }
 
+/// One notification.
 class Notice {
   const Notice({
     required this.type,
@@ -185,6 +193,7 @@ class Notice {
   bool get isReminder => type == 'reminder';
 }
 
+/// The notification list plus the unread count for the badge.
 class Inbox {
   const Inbox({required this.unread, required this.notices});
 

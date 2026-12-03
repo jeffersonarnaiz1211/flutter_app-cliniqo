@@ -20,6 +20,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Week 14: images are registered here, then shown with Image.asset.
+  assets:
+    - assets/images/
+  # Week 14: custom font, applied app-wide in lib/theme.dart.
   fonts:
     - family: Poppins
       fonts:

@@ -55,6 +55,11 @@ over plain HTTP, passwords travel unencrypted. The generated Android project
 signs release builds with the debug key, which is fine for a class demo but not
 for publishing to a store.
 
+## Course mapping
+
+`FEATURE_MAP.md` lists every feature with the week it comes from. The code has
+`WEEK nn` comments where each lesson is used.
+
 ## Where things are
 
 | Web app | Flutter |
@@ -63,6 +68,8 @@ for publishing to a store.
 | `mobile/js/app.js` (shared state) | `lib/state/app_state.dart` |
 | `mobile/js/app.js` (views) | `lib/screens/` |
 | Cards, sheets, date and time pickers | `lib/widgets/` |
+| Route names | `lib/routes.dart` |
+| Form validators | `lib/core/validators.dart` |
 | `mobile/css/app.css` | `lib/theme.dart` |
 
 ## Differences from the web app
